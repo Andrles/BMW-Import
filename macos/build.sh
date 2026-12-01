@@ -58,7 +58,7 @@ if [[ "${BMW_PERSONAL_BUILD:-0}" != "1" ]]; then
  mkdir -p "$BUILD_ROOT/payload/Applications"
  ditto "$DEST" "$BUILD_ROOT/payload/Applications/BMW Import.app"
  pkgbuild --analyze --root "$BUILD_ROOT/payload" "$BUILD_ROOT/components.plist"
- /usr/libexec/PlistBuddy -c "Add :0:BundleIsRelocatable bool false" "$BUILD_ROOT/components.plist"
+ /usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" "$BUILD_ROOT/components.plist"
  mkdir -p "$BUILD_ROOT/scripts"
  cp "$SOURCE/macos/installer-scripts/"* "$BUILD_ROOT/scripts/"
  xcrun swiftc "$SOURCE/macos/InstallerMaintenance.swift" -o "$BUILD_ROOT/scripts/installer-maintenance" -framework Cocoa -target arm64-apple-macos13.5 -module-cache-path /tmp/bmw-swift-cache
