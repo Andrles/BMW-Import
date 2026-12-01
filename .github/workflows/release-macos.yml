@@ -1,0 +1,59 @@
+name: Publish macOS release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout tagged source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Verify tag matches app version
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="${GITHUB_REF_NAME#v}"
+          [[ "$TAG" == "$VERSION" ]] || { echo "Tag $TAG does not match package version $VERSION" >&2; exit 1; }
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Download standalone Apple Silicon Node.js
+        shell: bash
+        run: |
+          NODE_VERSION="22.20.0"
+          curl -fsSLo "$RUNNER_TEMP/node.tar.gz" "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-darwin-arm64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/node.tar.gz" -C "$RUNNER_TEMP"
+
+      - name: Build app, installer and archive
+        shell: bash
+        run: |
+          BMW_NODE="$RUNNER_TEMP/node-v22.20.0-darwin-arm64/bin/node" \
+          BMW_OUTPUT="$GITHUB_WORKSPACE/dist" \
+          npm run build:mac
+
+      - name: Create checksums
+        shell: bash
+        run: |
+          cd dist
+          shasum -a 256 BMW-Import-*-Apple-Silicon.pkg BMW-Import-*-Apple-Silicon.zip > SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/BMW-Import-*-Apple-Silicon.pkg \
+            dist/BMW-Import-*-Apple-Silicon.zip \
+            dist/SHA256SUMS.txt \
+            --title "BMW Import $GITHUB_REF_NAME" \
+            --generate-notes
