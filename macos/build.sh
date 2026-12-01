@@ -61,6 +61,10 @@ if [[ "${BMW_PERSONAL_BUILD:-0}" != "1" ]]; then
  /usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" "$BUILD_ROOT/components.plist"
  mkdir -p "$BUILD_ROOT/scripts"
  cp "$SOURCE/macos/installer-scripts/"* "$BUILD_ROOT/scripts/"
+ for installer_script in preinstall postinstall; do
+  sed "s/@APP_VERSION@/$APP_VERSION/g" "$SOURCE/macos/installer-scripts/$installer_script" > "$BUILD_ROOT/scripts/$installer_script"
+  chmod 755 "$BUILD_ROOT/scripts/$installer_script"
+ done
  xcrun swiftc "$SOURCE/macos/InstallerMaintenance.swift" -o "$BUILD_ROOT/scripts/installer-maintenance" -framework Cocoa -target arm64-apple-macos13.5 -module-cache-path /tmp/bmw-swift-cache
  codesign --force --sign - "$BUILD_ROOT/scripts/installer-maintenance"
  pkgbuild --scripts "$BUILD_ROOT/scripts" --root "$BUILD_ROOT/payload" --component-plist "$BUILD_ROOT/components.plist" --identifier local.bmwimport.installer --version "$APP_VERSION" --install-location / "$BUILD_ROOT/component.pkg"
