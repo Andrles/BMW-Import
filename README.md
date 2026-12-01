@@ -4,21 +4,21 @@
 
 **Локальный калькулятор стоимости BMW из Китая в Россию.** Покупка в юанях, таможенные платежи, доставка и предложение клиенту — в одном приложении.
 
-![macOS](https://img.shields.io/badge/macOS-13.5%2B-172239) ![Apple Silicon](https://img.shields.io/badge/Apple_Silicon-arm64-2363e8) ![Version](https://img.shields.io/badge/version-0.6.0-24765a)
+![macOS](https://img.shields.io/badge/macOS-13.5%2B-172239) ![Apple Silicon](https://img.shields.io/badge/Apple_Silicon-arm64-2363e8) ![Version](https://img.shields.io/badge/version-0.7.0-24765a)
 
-[Скачать установщик](https://github.com/Andrles/BMW-Import/releases/download/v0.6.0/BMW-Import-0.6.0-Apple-Silicon.pkg) · [Все релизы](https://github.com/Andrles/BMW-Import/releases) · [Сообщить об ошибке](https://github.com/Andrles/BMW-Import/issues)
+[Скачать установщик](https://github.com/Andrles/BMW-Import/releases/download/v0.7.0/BMW-Import-0.7.0-Apple-Silicon.pkg) · [Все релизы](https://github.com/Andrles/BMW-Import/releases) · [Сообщить об ошибке](https://github.com/Andrles/BMW-Import/issues)
 
 ## Быстрая установка через терминал
 
 Для **Mac с Apple Silicon, macOS 13.5 или новее**:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Andrles/BMW-Import/v0.6.0/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Andrles/BMW-Import/v0.7.0/install.sh | bash
 ```
 
-Скрипт скачивает фиксированную версию 0.6.0, проверяет SHA-256, затем запрашивает пароль администратора для установки в `/Applications`. Node.js уже входит в приложение. Установщик корректно закрывает BMW Import. После установки старые копии из папок приложений, Рабочего стола и Загрузок переносит в Корзину; отчёты и настройки сохраняет.
+После публикации релиза скрипт скачивает фиксированный пакет 0.7.0 и файл контрольных сумм из того же релиза, сверяет SHA-256 пакета, затем запрашивает пароль администратора для установки в `/Applications`. Node.js уже входит в приложение. Установщик закрывает BMW Import и после успешной установки переносит распознанные старые копии из `/Applications`, `~/Applications`, Рабочего стола и Загрузок в Корзину. Отчёты и настройки сохраняются. Релиз 0.7.0 станет доступен после создания тега `v0.7.0`; до публикации команда установки не сработает.
 
-Хотите сначала посмотреть скрипт? [Открыть install.sh](install.sh). Установщик не подписан сертификатом Developer ID и не заверен Apple: macOS может запросить ручное разрешение запуска. Скрипт не отключает Gatekeeper и не меняет настройки безопасности.
+Хотите сначала посмотреть скрипт? [Открыть install.sh](install.sh). SHA-256 публикуется вместе с установщиком в `SHA256SUMS.txt`. Установщик не подписан сертификатом Developer ID и не заверен Apple: macOS может запросить ручное разрешение запуска. Скрипт не отключает Gatekeeper и не меняет настройки безопасности.
 
 ## Что умеет
 
