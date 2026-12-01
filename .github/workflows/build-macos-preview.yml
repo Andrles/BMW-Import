@@ -1,0 +1,42 @@
+name: Build macOS preview
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Download standalone Apple Silicon Node.js
+        shell: bash
+        run: |
+          NODE_VERSION="22.20.0"
+          curl -fsSLo "$RUNNER_TEMP/node.tar.gz" "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-darwin-arm64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/node.tar.gz" -C "$RUNNER_TEMP"
+
+      - name: Build app, installer and archive
+        shell: bash
+        run: |
+          BMW_NODE="$RUNNER_TEMP/node-v22.20.0-darwin-arm64/bin/node" \
+          BMW_OUTPUT="$GITHUB_WORKSPACE/dist" \
+          npm run build:mac
+
+      - name: Upload preview artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: BMW-Import-0.7.0-macOS
+          path: |
+            dist/BMW Import.app
+            dist/BMW-Import-0.7.0-Apple-Silicon.pkg
+            dist/BMW-Import-0.7.0-Apple-Silicon.zip
+          if-no-files-found: error
+          retention-days: 14
