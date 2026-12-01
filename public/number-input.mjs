@@ -1,14 +1,14 @@
 function compactNumber(value) {
- let digits='', decimal='', hasDecimal=false;
+ let integer='',fraction='',decimal='',hasDecimal=false;
  for(const char of String(value??'').replace(/[\s\u00a0\u202f]/g,'')){
-  if(/[0-9]/.test(char))digits+=char;
+  if(/[0-9]/.test(char)){if(hasDecimal)fraction+=char;else integer+=char;}
   else if((char==='.'||char===',')&&!hasDecimal){decimal=char;hasDecimal=true;}
  }
- return {digits,decimal,hasDecimal};
+ return {integer,fraction,decimal,hasDecimal};
 }
 function tokenCount(value) {
- const {digits,hasDecimal}=compactNumber(value);
- return digits.length+(hasDecimal?1:0);
+ const {integer,fraction,hasDecimal}=compactNumber(value);
+ return integer.length+fraction.length+(hasDecimal?1:0);
 }
 function positionForTokens(value,count) {
  if(count<=0)return 0;
@@ -25,7 +25,7 @@ export function groupNumberInput(value,selectionStart=String(value??'').length,s
  const raw=String(value??'');
  const startTokens=tokenCount(raw.slice(0,selectionStart));
  const endTokens=tokenCount(raw.slice(0,selectionEnd));
- const {digits,decimal,hasDecimal}=compactNumber(raw);
- const grouped=digits.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(hasDecimal?decimal:'');
+ const {integer,fraction,decimal,hasDecimal}=compactNumber(raw);
+ const grouped=integer.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(hasDecimal?decimal+fraction:'');
  return {value:grouped,selectionStart:positionForTokens(grouped,startTokens),selectionEnd:positionForTokens(grouped,endTokens)};
 }
