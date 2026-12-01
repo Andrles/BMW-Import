@@ -51,7 +51,9 @@ export function calculate(i,rates,{preview=false}={}){
  }
  const modelDate=validateModelProduction(i,i.productionDate);if(!modelDate.valid)fail(modelDate.error);
  if(i.rateState!==undefined&&!preview&&!rateReadiness(i).ready)fail('Подтвердите действующие официальные курсы на дату расчёта.');
- const age=ages(i.productionDate,i.calcDate);\n const customsYear=String(i.customsYear||'2026');\n if(!['2026','2027'].includes(customsYear))fail('Выберите год растаможки: 2026 или 2027.');
+ const age=ages(i.productionDate,i.calcDate);
+ const customsYear=String(i.customsYear||'2026');
+ if(!['2026','2027'].includes(customsYear))fail('Выберите год растаможки: 2026 или 2027.');
  const price=number(i.price,'Цена автомобиля',{positive:true}),buyRate=number(i.buyRate,'Курс покупки CNY',{positive:true}),cny=number(i.cny,'Курс ЦБ CNY',{positive:true});
  if(!i.rateDate)fail('Укажите дату официального курса.');date(i.rateDate,'дату курса');
  if(i.rateDate>i.calcDate)fail('Дата официального курса позже даты расчёта.');
@@ -70,11 +72,15 @@ export function calculate(i,rates,{preview=false}={}){
  const vat=round((customs+duty+excise)*rates.vat),fee=rates.fees.find(b=>b.maxRub===null||customs<=b.maxRub).rub;
  const group=i.type==='electric'?rates.util.find(g=>g.id==='electric'):rates.util.find(g=>g.id!=='electric'&&(g.maxCc===null||cc<=g.maxCc));
  const utilKw=round(kw),band=group.bands.find(b=>b.maxKw===null||utilKw<=b.maxKw);
- const coefficientKey=(age.utilOld?'old':'new')+(customsYear==='2027'?'2027':'');\n const coefficient=band[coefficientKey];\n if(!Number.isFinite(coefficient))fail('Для выбранного года нет коэффициента утильсбора.');\n const util=round(rates.utilBase*coefficient);
+ const coefficientKey=(age.utilOld?'old':'new')+(customsYear==='2027'?'2027':'');
+ const coefficient=band[coefficientKey];
+ if(!Number.isFinite(coefficient))fail('Для выбранного года нет коэффициента утильсбора.');
+ const util=round(rates.utilBase*coefficient);
  const rows=[['purchase','Автомобиль',purchase],['preBorder','Доставка и страхование до границы',pre],['duty','Ввозная пошлина',duty],['excise','Акциз',excise],['vat','Ввозной НДС',vat],['fee','Таможенный сбор',fee],['util','Утилизационный сбор',util],['postBorder','Доставка по России',post],['documents','Оформление и брокер',docs],['other','Прочие расходы',other],['service','Услуги компании',service]].map(([id,label,amount])=>({id,label,amount:round(amount)}));
  const total=rows.reduce((s,r)=>s+Math.round(r.amount*100),0)/100;
  const warnings=[];
- if(customsYear==='2027')warnings.push('Прогноз 2027: коэффициент утильсбора на 2027 год; остальные платежи и курсы рассчитаны по введённым значениям.');\n if(classification.needsReview)warnings.push('Повышенная проходимость не подтверждена: предварительно применена обычная ставка. Уточните характеристики ЕТТ.');
+ if(customsYear==='2027')warnings.push('Прогноз 2027: коэффициент утильсбора на 2027 год; остальные платежи и курсы рассчитаны по введённым значениям.');
+ if(classification.needsReview)warnings.push('Повышенная проходимость не подтверждена: предварительно применена обычная ставка. Уточните характеристики ЕТТ.');
  if(mild48)warnings.push('48V: бензиновая схема расчёта по настройке пользователя; классификация по документам не проверена.');
  if(!i.confirmSpecs)warnings.push('Предварительная сумма. Для сохранения и предложения клиенту подтвердите сверку характеристик с документами.');
  if(i.rateState!==undefined&&!rateReadiness(i).ready)warnings.push('Официальные курсы требуют проверки. Обновите их или подтвердите ручной ввод.');
