@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,writeFile,mkdir,rm,copyFile,symlink,access,readdir} from 'node:fs/promises';
+import {mkdtemp,readFile,writeFile,mkdir,rm,copyFile,symlink,access,readdir} from 'node:fs/promises';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {tmpdir,homedir} from 'node:os';
 import path from 'node:path';
@@ -9,7 +9,7 @@ test('installer closes identified apps and safely trashes only older standard-fo
  const source=new URL('../macos/InstallerMaintenance.swift',import.meta.url).pathname;
  try{
  const helper=path.join(dir,'installer-maintenance');execFileSync('/usr/bin/xcrun',['swiftc',source,'-o',helper,'-framework','Cocoa','-module-cache-path','/tmp/bmw-swift-cache']);
- for(const phase of ['preinstall','postinstall'])await copyFile(new URL('../macos/installer-scripts/'+phase,import.meta.url),path.join(dir,phase));
+ for(const phase of ['preinstall','postinstall']){const template=await readFile(new URL('../macos/installer-scripts/'+phase,import.meta.url),'utf8');await writeFile(path.join(dir,phase),template.replaceAll('@APP_VERSION@','0.7.0'));}
  const root=path.join(dir,'volume'),home=path.join(root,homedir().slice(1));await mkdir(home,{recursive:true});
  const run=phase=>spawnSync('/bin/bash',[path.join(dir,phase),'pkg','/',root],{encoding:'utf8'});
  const bundle=async(p,v,id='local.bmwimport.desktop')=>{await mkdir(path.join(p,'Contents/MacOS'),{recursive:true});await writeFile(path.join(p,'Contents/Info.plist'),`<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>${id}</string><key>CFBundleExecutable</key><string>BMWImport</string><key>CFBundleShortVersionString</key><string>${v}</string></dict></plist>`);await copyFile('/usr/bin/true',path.join(p,'Contents/MacOS/BMWImport'));};
