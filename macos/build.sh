@@ -29,7 +29,7 @@ cat > "$DEST/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>$APP_VERSION</string>
-<key>CFBundleVersion</key><string>10</string>
+<key>CFBundleVersion</key><string>11</string>
 <key>LSMinimumSystemVersion</key><string>13.5</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
@@ -64,7 +64,7 @@ if [[ "${BMW_PERSONAL_BUILD:-0}" != "1" ]]; then
  xcrun swiftc "$SOURCE/macos/InstallerMaintenance.swift" -o "$BUILD_ROOT/scripts/installer-maintenance" -framework Cocoa -target arm64-apple-macos13.5 -module-cache-path /tmp/bmw-swift-cache
  codesign --force --sign - "$BUILD_ROOT/scripts/installer-maintenance"
  pkgbuild --scripts "$BUILD_ROOT/scripts" --root "$BUILD_ROOT/payload" --component-plist "$BUILD_ROOT/components.plist" --identifier local.bmwimport.installer --version "$APP_VERSION" --install-location / "$BUILD_ROOT/component.pkg"
- cat > "$BUILD_ROOT/distribution.xml" <<'XML'
+ cat > "$BUILD_ROOT/distribution.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
 <title>BMW Import</title>
