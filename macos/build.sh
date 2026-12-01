@@ -18,7 +18,7 @@ if [[ "${BMW_PERSONAL_BUILD:-0}" == "1" ]]; then
  cp -R "$SOURCE/data/." "$DEST/Contents/Resources/initialData/"
 fi
 xcrun swiftc "$SOURCE/macos/main.swift" -o "$DEST/Contents/MacOS/BMWImport" -framework Cocoa -framework WebKit -target arm64-apple-macos13.5 -module-cache-path /tmp/bmw-swift-cache
-cat > "$DEST/Contents/Info.plist" <<'PLIST'
+cat > "$DEST/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
