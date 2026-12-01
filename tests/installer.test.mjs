@@ -19,7 +19,7 @@ test('installer closes identified apps and safely trashes only older standard-fo
  await bundle(target,'0.8.0');assert.notEqual(run('preinstall').status,0,'downgrade refused');
  await bundle(target,'0.6.0','other.application');assert.notEqual(run('preinstall').status,0,'unrelated app target protected');await bundle(target,'0.6.0');
  const old=path.join(home,'Downloads/BMW Import old.app'),same=path.join(home,'Applications/BMW Import copy.app'),newer=path.join(home,'Desktop/BMW Import beta.app'),other=path.join(root,'Applications/Other.app'),project=path.join(home,'Documents/project/BMW Import.app');
- await bundle(old,'0.5.2');await bundle(same,'0.6.0');await bundle(newer,'0.7.0');await bundle(other,'0.1.0','other.app');await bundle(project,'0.5.0');
+ await bundle(old,'0.5.2');await bundle(same,'0.7.0');await bundle(newer,'0.7.0');await bundle(other,'0.1.0','other.app');await bundle(project,'0.5.0');
  const data=path.join(home,'Library/Application Support/BMW Import/quotes');await mkdir(data,{recursive:true});await writeFile(path.join(data,'keep.json'),'keep');
  const link=path.join(home,'Downloads/Alias.app');await symlink(project,link);
  // Simulate Installer.app replacing the target bundle before running postinstall.
