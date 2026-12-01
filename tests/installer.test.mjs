@@ -22,6 +22,8 @@ test('installer closes identified apps and safely trashes only older standard-fo
  await bundle(old,'0.5.2');await bundle(same,'0.6.0');await bundle(newer,'0.7.0');await bundle(other,'0.1.0','other.app');await bundle(project,'0.5.0');
  const data=path.join(home,'Library/Application Support/BMW Import/quotes');await mkdir(data,{recursive:true});await writeFile(path.join(data,'keep.json'),'keep');
  const link=path.join(home,'Downloads/Alias.app');await symlink(project,link);
+ // Simulate Installer.app replacing the target bundle before running postinstall.
+ await bundle(target,'0.7.0');
  const result=run('postinstall');assert.equal(result.status,0,result.stderr);assert.equal(await exists(old),false);assert.equal((await readdir(path.join(home,'.Trash'))).length,1);
  for(const p of [same,newer,other,project,link,target,path.join(data,'keep.json')])assert.equal(await exists(p),true,p);
  assert.equal(run('postinstall').status,0,'idempotent');
