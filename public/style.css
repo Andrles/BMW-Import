@@ -120,3 +120,17 @@ label{font-size:13px;font-weight:600;color:#536178;gap:7px}.grid{gap:16px}input:
 .entry-modes button,.readiness-item,details details>summary{min-height:44px}
 @media(max-width:780px){.sidebar{align-items:center}.sidebar nav{flex-wrap:nowrap}}
 .muted,.hint,.manual-help,.tax-meta,.result-foot,.result-vehicle span,.model-selection span{color:#56667d}.sidebar nav b{color:#1f52bd}.result-top .eyebrow{letter-spacing:.03em}.hero-kicker,.hero-footer{font-size:11px;letter-spacing:.04em}
+
+/* UX polish: compact desktop data entry, separated calculation notices, and macOS system typography. */
+body{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+input:not([type=checkbox]),select,textarea{min-height:40px}
+.price-label input{height:48px}
+.button{min-height:40px}
+.result-card .primary{min-height:44px}
+.spec-details>summary,.expenses>summary,#ratesDetails>summary,.payment-details>summary{min-height:44px}
+.result-messages{display:grid;gap:8px;margin:18px 0}
+.result-messages:empty{display:none}
+.result-messages .result-notice{margin:0;padding:10px 12px}
+.result-messages .result-info{background:#f3f6fa;border-color:#e2e8f0;color:#526174}
+.result-messages .result-caution{background:#fff8e9;border-color:#f1dfb8;color:#76551b}
+.result-messages.has-error .result-error{background:#fff1f0;border-color:#f0cbc8;color:#8f302a}
