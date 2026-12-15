@@ -135,4 +135,4 @@ input:not([type=checkbox]),select,textarea{min-height:40px}
 .result-messages .result-caution{background:#fff8e9;border-color:#f1dfb8;color:#76551b}
 .result-messages.has-error .result-error{background:#fff1f0;border-color:#f0cbc8;color:#8f302a}
 
-@media(min-width:781px){input:not([type=checkbox]):not([type=file]),select,#buyRate,#buyMode{height:40px;min-height:40px;padding-top:7px;padding-bottom:7px}.price-label input{height:48px;min-height:48px}.button{padding-top:8px;padding-bottom:8px}}
+@media(min-width:781px){input:not([type=checkbox]):not([type=file]),select,#buyRate,#buyMode{height:40px;min-height:40px;padding-top:7px;padding-bottom:7px}.price-label input:not([type=checkbox]){height:48px;min-height:48px}.button{padding-top:8px;padding-bottom:8px}}
