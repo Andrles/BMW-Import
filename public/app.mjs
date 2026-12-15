@@ -66,12 +66,14 @@ function dateBoundaryUI(){
  $('productionDateHelp').textContent='В этом месяце меняется возрастная категория. Уточните день по документам перед сохранением.';
  return state;
 }
+function formatRate(value){const n=Number(String(value??'').trim().replace(',','.'));return Number.isFinite(n)?new Intl.NumberFormat('ru-RU',{useGrouping:false,maximumFractionDigits:4}).format(n):String(value??'');}
+function renderResultMessages(messages, invalid=false){const box=$('resultMessage');box.replaceChildren();box.classList.toggle('hidden',!messages.length);box.classList.toggle('has-error',invalid);for(const message of messages){const item=document.createElement('p');item.className='notice result-notice';const informational=/^(Прогноз 2027:|Таможенная стоимость задана вручную\.|Граница 3 лет:)/.test(message);item.classList.add(informational?'result-info':invalid?'result-error':'result-caution');item.textContent=message;box.append(item);}}
 function rateStatusUI(){
  const i=collect(),r=rateReadiness(i);
  $('rateConfirmWrap').classList.toggle('hidden',r.automatic&&r.checked);
  if(rateLoading){$('rateStatus').textContent='Проверяем CNY и EUR…';return;}
  const status=i.rateState==='manual'?'Введён вручную':r.checked&&i.rateState==='cbr'?'Проверен сегодня':i.rateState==='cache'?'Сохранённый курс':'Нужна проверка курса';
- $('rateStatus').textContent=status+(i.cny?' · 1 ¥ = '+num(Number(i.cny))+' ₽':'');
+ $('rateStatus').textContent=status+(i.cny?' · 1 ¥ = '+formatRate(i.cny)+' ₽':'');
  $('rateDetails').textContent=i.rateDate?'Действует с '+dateLabel(i.rateDate)+(i.rateCheckedDate?' · проверен на '+dateLabel(i.rateCheckedDate):'')+(i.rateState==='cache'?' · ЦБ недоступен':''):'Обновите курсы или укажите их вручную';
 }
 async function checkToday(){
@@ -113,8 +115,8 @@ function showFieldError(message){
 }
 function render(){$('total').classList.remove('total-range');clearFieldError();syncVehicle();const boundary=dateBoundaryUI();rateStatusUI();const i=collect();$('tariffNotice').textContent=tariffReminder(rates,i.calcDate);$('tariffNotice').classList.toggle('hidden',!$('tariffNotice').textContent);try{if(!demoDraft)localStorage.setItem('bmw-import-draft-v1',JSON.stringify(i));}catch{}
  try{const resolved=productionState();if(!resolved.valid)throw Error(resolved.error);result=calculate(i,rates,{preview:true});$('total').textContent=rub(result.total);const grouped=[['Автомобиль',result.rows.find(r=>r.id==='purchase').amount],['Таможенные платежи',result.duty+result.excise+result.vat+result.fee],['Утилизационный сбор',result.util],['Доставка и услуги',result.rows.filter(r=>['preBorder','postBorder','documents','other','service'].includes(r.id)).reduce((s,r)=>s+r.amount,0)]];$('summaryBreakdown').innerHTML=grouped.map(([label,value])=>'<div class="row"><span>'+label+'</span><b>'+rub(value)+'</b></div>').join('');$('breakdown').innerHTML=result.rows.filter(r=>r.amount||['purchase','duty','excise','vat','fee','util'].includes(r.id)).map(r=>`<div class="row ${r.id}"><span>${esc(r.label)}</span><b>${rub(r.amount)}</b></div>`).join('');$('taxMeta').innerHTML=`Таможенная стоимость: ${rub(result.customs)}<br>ТН ВЭД: ${result.rule.code} · ${esc(rates.tariff[result.rule.code].rateText)}<br>Утильсбор ${result.customsYear}: 20 000 × ${num(result.coefficient)}<br>Акциз: ${num(result.exciseRate)} ₽ / л. с. · НДС: ${rates.vat*100}%`;
- $('resultFoot').innerHTML=i.customsYear==='2027'?'Утильсбор по коэффициентам 2027 года · остальные ставки и курсы по введённым значениям<br>Итог при оформлении определяет таможня':'Ставки 2026 · предварительная оценка<br>Итог при оформлении определяет таможня';$('resultMessage').textContent=result.warnings.join(' ');$('resultMessage').classList.toggle('hidden',!result.warnings.length);$('resultMessage').classList.toggle('warning',!!result.warnings.length);
- }catch(e){showFieldError(e.message);result=null;$('summaryBreakdown').innerHTML='';$('total').textContent='—';$('breakdown').innerHTML='';$('taxMeta').innerHTML='';$('resultMessage').textContent=e.message;$('resultMessage').classList.remove('hidden','warning');
+ $('resultFoot').innerHTML=i.customsYear==='2027'?'Утильсбор по коэффициентам 2027 года · остальные ставки и курсы по введённым значениям<br>Итог при оформлении определяет таможня':'Ставки 2026 · предварительная оценка<br>Итог при оформлении определяет таможня';renderResultMessages(result.warnings);
+ }catch(e){showFieldError(e.message);result=null;$('summaryBreakdown').innerHTML='';$('total').textContent='—';$('breakdown').innerHTML='';$('taxMeta').innerHTML='';renderResultMessages([e.message],true);
  if(boundary.needsExactDay&&!$('productionExact').value){try{const values=[boundary.firstDate,boundary.lastDate].map(productionDate=>calculate({...i,productionDate,productionPrecision:'day'},rates,{preview:true}).total);$('total').textContent=rub(Math.min(...values))+' — '+rub(Math.max(...values));$('total').classList.add('total-range');}catch{}}
  }
  let dateReady=false;try{dateReady=productionState().valid;}catch{}
@@ -127,15 +129,15 @@ function render(){$('total').classList.remove('total-range');clearFieldError();s
  $('mobileTotal').textContent=$('total').textContent;
  $('reviewSpecs').classList.toggle('hidden',!result||!!i.confirmSpecs);const unresolved=result&&offroadState(i,result.age).needsReview;$('makeQuote').disabled=!result||busy||rateLoading||!!demoDraft||!i.confirmSpecs||unresolved||!rateReadiness(i).ready;$('saveQuote').disabled=!result||busy||rateLoading||!!demoDraft||!i.confirmSpecs||unresolved||!rateReadiness(i).ready;
 }
-async function refreshRate(){
+async function refreshRate(showToast=true){
  if(rateLoading)return;rateLoading=true;$('calcDate').value=todayDate();$('rateConfirmed').checked=false;
  const requestedDate=$('calcDate').value;
  for(const id of ['demo','refreshRate','refreshCustomsRate'])$(id).disabled=true;
  render();
  try{const r=await api('/api/rates?date='+encodeURIComponent(requestedDate));
  $('cny').value=r.CNY;$('eur').value=r.EUR;$('rateDate').value=r.date;$('rateCheckedDate').value=r.requestedDate;$('rateFetchedAt').value=r.fetchedAt;$('rateState').value=r.cached?'cache':'cbr';$('rateSource').value='Банк России';
- if($('buyMode').value==='cbr')$('buyRate').value=r.CNY;if(r.error)toast(r.error);
- }catch(e){$('rateState').value='error';$('ratesDetails').open=true;toast(e.message);}
+ if($('buyMode').value==='cbr')$('buyRate').value=r.CNY;if(r.error&&showToast)toast(r.error);
+ }catch(e){$('rateState').value='error';$('ratesDetails').open=true;if(showToast)toast(e.message);}
  finally{rateLoading=false;for(const id of ['demo','refreshRate','refreshCustomsRate'])$(id).disabled=false;render();}
 }
 function historyRender(){
@@ -172,7 +174,7 @@ async function init(){try{enhanceUI();[catalog,rates,company]=await Promise.all(
  const today=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Europe/Moscow'}).format(new Date());$('calcDate').value=today;
  let draft=null;try{draft=JSON.parse(localStorage.getItem('bmw-import-draft-v1'));}catch{}
  if(draft&&([...catalog.map(m=>m.id),'custom'].includes(draft.model))){fill(draft);if(draft.cny){$('rateStatus').textContent=`1 ¥ = ${num(Number(draft.cny))} ₽`;$('rateDetails').textContent=`${draft.rateSource} · ${dateLabel(draft.rateDate)} · из черновика`;}}else chooseModel('325li-2024');
- $('calcForm').addEventListener('submit',e=>e.preventDefault());$('price').addEventListener('focus',e=>e.currentTarget.select());$('model').addEventListener('change',()=>chooseModel($('model').value));
+ $('calcForm').addEventListener('submit',e=>e.preventDefault());$('price').addEventListener('focus',e=>e.currentTarget.select());['buyRate','cny','eur'].forEach(id=>$(id).addEventListener('blur',e=>{if(e.target.value.trim())e.target.value=formatRate(e.target.value);}));$('model').addEventListener('change',()=>chooseModel($('model').value));
  $('calcForm').addEventListener('input',e=>{if(e.target.id==='price'){const formatted=groupNumberInput(e.target.value,e.target.selectionStart,e.target.selectionEnd);if(e.target.value!==formatted.value){e.target.value=formatted.value;e.target.setSelectionRange(formatted.selectionStart,formatted.selectionEnd);}}if(expenseFields.includes(e.target.id)&&!e.target.value.trim())e.target.value='0';if(['productionMonth','productionYear','productionExact'].includes(e.target.id)){if(e.target.id!=='productionExact')$('productionExact').value='';writeProductionDate();$('confirmSpecs').checked=false;}if(['vehicleType','drive','clearance','ettStatus'].includes(e.target.id))$('confirmSpecs').checked=false;if(e.target.id==='type')$('powerLinked').checked=$('type').value!=='electric';if(['kw','hp'].includes(e.target.id)&&$('powerLinked').checked){const target=e.target.id==='kw'?'hp':'kw';$(target).value=convertPower(e.target.value,e.target.id);}if(e.target.id==='powerLinked')$('confirmSpecs').checked=false;if(['kw','hp','cc','type','productionDate','customName','offroad'].includes(e.target.id))$('confirmSpecs').checked=false;if(['cny','eur','rateDate'].includes(e.target.id)){$('rateState').value='manual';$('rateConfirmed').checked=false;$('rateCheckedDate').value='';$('rateFetchedAt').value='';$('rateSource').value='Ручной ввод';$('rateStatus').textContent='Официальный курс задан вручную';$('rateDetails').textContent=`Дата: ${dateLabel($('rateDate').value)}`;if($('buyMode').value==='cbr')$('buyRate').value=$('cny').value;}if(e.target.id==='rateConfirmed'&&e.target.checked)$('rateCheckedDate').value=todayDate();if(e.target.id==='buyMode'&&$('buyMode').value==='cbr')$('buyRate').value=$('cny').value;render();});
  $('manualMode').addEventListener('click',()=>entryMode(true));$('catalogMode').addEventListener('click',()=>entryMode(false));
 
@@ -180,7 +182,7 @@ async function init(){try{enhanceUI();[catalog,rates,company]=await Promise.all(
  $('reviewSpecs').addEventListener('click',()=>{$('confirmSpecs').scrollIntoView({behavior:'smooth',block:'center'});$('confirmSpecs').focus({preventScroll:true});});
  $('refreshRate').addEventListener('click',refreshRate);$('refreshCustomsRate').addEventListener('click',refreshRate);$('makeQuote').addEventListener('click',()=>save(true));$('saveQuote').addEventListener('click',()=>save(false));$('reloadHistory').addEventListener('click',loadHistory);
  $('toggleTrash').addEventListener('click',()=>{showTrash=!showTrash;loadHistory();});
- $('historyList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.delete||b.dataset.restore){b.disabled=true;try{const restoring=!!b.dataset.restore;await api('/api/quotes/'+(b.dataset.restore||b.dataset.delete)+(restoring?'/restore':''),{method:restoring?'POST':'DELETE'});await loadHistory();toast(restoring?'Отчёт восстановлен.':'Отчёт перемещён в удалённые. Его можно восстановить.');}catch(e){toast(e.message);b.disabled=false;}return;}if(b.dataset.report)openQuote(quotes.find(q=>q.id===b.dataset.report));if(b.dataset.copy){const q=quotes.find(q=>q.id===b.dataset.copy);fill(q.input);if(needsRateRefresh(collect(),todayDate()))await refreshRate();setView('calculator');toast('Открыта копия. Старое предложение осталось без изменений.');}});
+ $('historyList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.delete||b.dataset.restore){b.disabled=true;try{const restoring=!!b.dataset.restore;await api('/api/quotes/'+(b.dataset.restore||b.dataset.delete)+(restoring?'/restore':''),{method:restoring?'POST':'DELETE'});await loadHistory();toast(restoring?'Отчёт восстановлен.':'Отчёт перемещён в удалённые. Его можно восстановить.');}catch(e){toast(e.message);b.disabled=false;}return;}if(b.dataset.report)openQuote(quotes.find(q=>q.id===b.dataset.report));if(b.dataset.copy){const q=quotes.find(q=>q.id===b.dataset.copy);fill(q.input);if(needsRateRefresh(collect(),todayDate()))await refreshRate(false);setView('calculator');toast('Открыта копия. Старое предложение осталось без изменений.');}});
  $('catalogSearch').addEventListener('input',catalogFilter);$('catalogFuel').addEventListener('change',catalogFilter);
  $('catalogList').addEventListener('click',e=>{const b=e.target.closest('[data-select]');if(b){chooseModel(b.dataset.select);setView('calculator');}});
  $('closeQuote').addEventListener('click',()=>$('quoteDialog').close());$('printQuote').addEventListener('click',()=>{window.print();});
@@ -197,7 +199,7 @@ async function init(){try{enhanceUI();[catalog,rates,company]=await Promise.all(
  $('exportBackup').addEventListener('click',async()=>{try{downloadJSON(await api('/api/backup'),'BMW-Import-backup-'+todayDate()+'.json');toast('Резервная копия подготовлена.');}catch(e){toast(e.message);}});
  $('importBackup').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>50000000)throw Error('Файл превышает 50 МБ.');const r=await post('/api/backup/import',JSON.parse(await file.text()));await loadHistory();toast(`Восстановлено расчётов: ${r.imported}. Существующие записи сохранены.`);}catch(e){toast(e.message);}finally{e.target.value='';}});
  window.addEventListener('focus',checkToday);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkToday();});setInterval(checkToday,60000);
- await loadHistory();if(needsRateRefresh(collect(),todayDate()))await refreshRate();render();
+ await loadHistory();if(needsRateRefresh(collect(),todayDate()))await refreshRate(false);render();
  }catch(e){$('resultMessage').textContent='Не удалось загрузить приложение: '+e.message;toast(e.message);}}
 init();
 
