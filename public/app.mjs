@@ -66,7 +66,7 @@ function dateBoundaryUI(){
  $('productionDateHelp').textContent='В этом месяце меняется возрастная категория. Уточните день по документам перед сохранением.';
  return state;
 }
-function formatRate(value){const n=Number(String(value??'').trim().replace(',','.'));return Number.isFinite(n)?new Intl.NumberFormat('ru-RU',{useGrouping:false,maximumFractionDigits:4}).format(n):String(value??'');}
+function formatRate(value){const raw=String(value??'');const trimmed=raw.trim();return /^\d+(?:[.,]\d+)?$/.test(trimmed)?trimmed.replace('.',','):raw;}
 function renderResultMessages(messages, invalid=false){const box=$('resultMessage');box.replaceChildren();box.classList.toggle('hidden',!messages.length);box.classList.toggle('has-error',invalid);for(const message of messages){const item=document.createElement('p');item.className='notice result-notice';const informational=/^(Прогноз 2027:|Таможенная стоимость задана вручную\.|Граница 3 лет:)/.test(message);item.classList.add(informational?'result-info':invalid?'result-error':'result-caution');item.textContent=message;box.append(item);}}
 function rateStatusUI(){
  const i=collect(),r=rateReadiness(i);
