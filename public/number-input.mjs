@@ -29,3 +29,9 @@ export function groupNumberInput(value,selectionStart=String(value??'').length,s
  const grouped=integer.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(hasDecimal?decimal+fraction:'');
  return {value:grouped,selectionStart:positionForTokens(grouped,startTokens),selectionEnd:positionForTokens(grouped,endTokens)};
 }
+
+export function groupMoneyInput(value,start=String(value??'').length,end=start){
+ const raw=String(value??'');
+ if(!/^[\d\s.,]*$/.test(raw)||((raw.match(/[.,]/g)||[]).length>1))return {value:raw,selectionStart:start,selectionEnd:end};
+ return groupNumberInput(raw.replace('.',','),start,end);
+}
