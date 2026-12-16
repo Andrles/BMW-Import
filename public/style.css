@@ -161,3 +161,12 @@ input:not([type=checkbox]),select,textarea{min-height:40px}
  .document-terms p{margin-top:5px;font-size:8pt;line-height:1.35}
  .document-footer{margin-top:12px;padding-top:8px;font-size:7.5pt;line-height:1.3}
 }
+
+/* Consistent expense header, label baselines and monetary inputs. */
+#expensesDetails>summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#expensesDetails>summary>span{font-size:12px;font-weight:400;color:var(--text-secondary);white-space:nowrap;margin-left:auto}
+#expensesDetails>.grid{align-items:stretch}
+#expensesDetails>.grid>label{justify-content:space-between;line-height:1.45}
+#expensesDetails input{font-variant-numeric:tabular-nums}
+#expensesDetails[open]>summary{margin-bottom:16px}
+#expensesDetails.card{padding-top:20px}
