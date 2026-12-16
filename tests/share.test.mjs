@@ -19,3 +19,13 @@ test('canvas text wraps long URLs and preserves grapheme clusters',async()=>{
  const lines=wrapText(input,25,measure);assert.ok(lines.every(s=>measure(s)<=25));assert.equal(lines.join(''),input);
  const emoji='👨‍👩‍👧‍👦';const parts=wrapText(emoji.repeat(10),14,measure);assert.equal(parts.join(''),emoji.repeat(10));assert.ok(parts.every(s=>s.length%emoji.length===0));
 });
+
+test('comma rates preserve saved values in proposal and image content',async()=>{
+ const {proposalHTML}=await import('../public/share.mjs');
+ const quote={...q,input:{...q.input,buyRate:'12,50',cny:'12,5598',eur:'100,25'},result:{...q.result,rule:{minEur:1}}};
+ const before=JSON.stringify(quote);
+ for(const output of [shareContent(quote).foot,proposalHTML(quote)]){
+  assert.match(output,/12,5/);assert.match(output,/12,5598/);assert.match(output,/100,25/);assert.doesNotMatch(output,/NaN/);
+ }
+ assert.equal(JSON.stringify(quote),before);
+});

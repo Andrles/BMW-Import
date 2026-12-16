@@ -58,7 +58,11 @@ if [[ "${BMW_PERSONAL_BUILD:-0}" != "1" ]]; then
  mkdir -p "$BUILD_ROOT/payload/Applications"
  ditto "$DEST" "$BUILD_ROOT/payload/Applications/BMW Import.app"
  pkgbuild --analyze --root "$BUILD_ROOT/payload" "$BUILD_ROOT/components.plist"
- /usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" "$BUILD_ROOT/components.plist"
+ if /usr/libexec/PlistBuddy -c "Print :0:BundleIsRelocatable" "$BUILD_ROOT/components.plist" >/dev/null 2>&1; then
+  /usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" "$BUILD_ROOT/components.plist"
+ else
+  /usr/libexec/PlistBuddy -c "Add :0:BundleIsRelocatable bool false" "$BUILD_ROOT/components.plist"
+ fi
  mkdir -p "$BUILD_ROOT/scripts"
  cp "$SOURCE/macos/installer-scripts/"* "$BUILD_ROOT/scripts/"
  for installer_script in preinstall postinstall; do

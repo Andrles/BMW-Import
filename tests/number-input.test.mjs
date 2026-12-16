@@ -17,3 +17,13 @@ test('preserves caret position while a new thousands separator appears',()=>{
 test('removing all digits leaves an empty editable value',()=>{
  assert.deepEqual(groupNumberInput('',0),{value:'',selectionStart:0,selectionEnd:0});
 });
+
+test('money input groups sums, localizes decimals and keeps invalid signs visible',async()=>{
+ const {groupMoneyInput}=await import('../public/number-input.mjs');
+ assert.equal(groupMoneyInput('300000').value,'300 000');
+ assert.equal(groupMoneyInput('250000.50').value,'250 000,50');
+ assert.equal(groupMoneyInput('1 234,56').value,'1 234,56');
+ assert.equal(groupMoneyInput('').value,'');
+ for(const v of ['-100','abc','1,2.3'])assert.equal(groupMoneyInput(v).value,v);
+ assert.equal(groupMoneyInput('1234',4).selectionStart,5);
+});

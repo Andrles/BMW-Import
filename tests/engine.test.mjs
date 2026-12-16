@@ -60,3 +60,5 @@ test('electric excise derives only from 30-minute kW, ignoring missing or stale 
  for(const hp of [undefined,'400','0','invalid'])assert.equal(calculate({...input,hp},rates).total,result.total);
  assert.notEqual(calculate({...input,kw:'105'},rates).excise,result.excise);
 });
+
+test('comma EUR cannot poison percentage-only duty and totals',()=>{for(const productionDate of ['2024-02-15','2021-01-01']){const i={...base,productionDate};const expected=calculate({...i,eur:'100.25'},rates);const actual=calculate({...i,eur:'100,25'},rates);assert.ok(Number.isFinite(actual.total));assert.equal(actual.total,expected.total);assert.equal(actual.duty,expected.duty);}});

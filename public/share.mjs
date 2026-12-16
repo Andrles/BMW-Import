@@ -2,7 +2,7 @@
 export function shareContent(q) {
  if (!q?.input || !q?.result || !Array.isArray(q.result.rows)) throw new Error('Сначала сохраните расчёт.');
  const i=q.input,r=q.result,c=q.company||{};
- const n=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(Number(v));
+ const n=v=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:4}).format(Number(String(v).trim().replace(/[\s\u00a0\u202f]/g,'').replace(',','.')));
  const rub=v=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(v))+' ₽';
  const date=v=>String(v||'').split('-').reverse().join('.');
  const rows=r.rows.filter(x=>x.amount||['purchase','duty','excise','vat','fee','util'].includes(x.id)).map(x=>({label:x.label,value:rub(x.amount)}));

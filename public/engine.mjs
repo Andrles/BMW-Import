@@ -66,7 +66,7 @@ export function calculate(i,rates,{preview=false}={}){
  if(classification.needsReview&&!preview)fail('Уточните тип автомобиля, привод, клиренс и условия ЕТТ перед сохранением.');
  const rule=dutyRule(i.type,cc,age,classification.qualified);
  if(!rates.tariff[rule.code])fail('Ставка по этому коду ТН ВЭД не загружена.');
- const eur=rule.minEur?number(i.eur,'Курс ЦБ EUR',{positive:true}):Number(i.eur||0);
+ const eur=rule.minEur?number(i.eur,'Курс ЦБ EUR',{positive:true}):0;
  const duty=round(Math.max(customs*rule.percent/100,cc*rule.minEur*eur));
  const exciseRate=rates.excise.find(b=>b.maxHp===null||hp<=b.maxHp).rate,excise=round(hp*exciseRate);
  const vat=round((customs+duty+excise)*rates.vat),fee=rates.fees.find(b=>b.maxRub===null||customs<=b.maxRub).rub;
